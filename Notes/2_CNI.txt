@@ -1,0 +1,18 @@
+CNI: Container Network Interface
+
+- Project by CNCF to define a standard interface for container network plugins
+
+- Allocate network resources to containers when they are created and deallocate when they are destroyed
+- Standardizes networking with solutions and plugins
+- Ensures networking consistency
+
+
+How CNI works in Kubernetes
+- KubeAPI server talks to kubelet to create a pod
+- Kubelet talks to container runtime
+- Container runtime creates network namespace for the pod
+- Container runtime then calls CNI plugin to set up networking for the pod
+-- CNI plugin allocates IP address and configures network interfaces for the pod
+- CNI plugin also sets up routing and firewall rules for the pod
+- CNI plugin reports back to container runtime with the network configuration
+- Container runtime then lauches container with the network configuration provided by CNI plugin

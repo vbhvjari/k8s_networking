@@ -1,0 +1,44 @@
+Namespace in Linux Kernel
+
+
+Container Security
+
+- Container : Linux process with cgroups and namespaces - isolation and resource management
+
+
+Basic Networking in K8s
+
+Pod-to-Pod Networking
+Container-to-Container Networking
+Pod-to-Service Networking
+Pod-to-External Networking
+
+
+Linux Network Namespace
+- Allows different processes to have their own isolated network stack - interface, routing table, firewall, socket, etc.
+
+Kuberentes Networking Model Principles
+1. IP Per Pod - Each pod gets its own unique IP address
+2. Pods on same node can communicate with each other directly
+3. Pods on different nodes can communicate with each other without NAT.
+
+
+Container-to-Container Networking
+- Containers of same pod can communicate with each other via localhost
+- They share the same linux network namespace (IP, MAC)
+- All containers in a pod share same IP address of Pod and communicate via localhost
+
+Practical:
+- Create a pod with two containers
+- Check IP of pod using `kg pods -o wide`
+- Check IP of each container using 
+`k exec <pod-name> -c <container-name> -- ip addr` OR
+`k exec <pod-name> -c <container-name> -- hostname -i`
+
+List namespace -> `lsns -t pid`
+List network namespace -> ``lsns -t net` or `ip netns`
+
+
+Pod-to-Pod Networking
+- Each Pod gets its own unique IP address
+- Each Pod gets its own network namespace
