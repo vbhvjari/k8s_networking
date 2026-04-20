@@ -1,3 +1,7 @@
+Kuberentes does NOT handle and manage networking natively 
+It relies on CNI plugins to provide networking functionality - allocate IP, set up routing, firewall rules, etc.
+
+
 Namespace in Linux Kernel
 
 
@@ -27,6 +31,14 @@ Container-to-Container Networking
 - Containers of same pod can communicate with each other via localhost
 - They share the same linux network namespace (IP, MAC)
 - All containers in a pod share same IP address of Pod and communicate via localhost
+  - no uniuque IP for each container
+  - no network isolation between containers in same pod
+  - no DNS for each container
+- Since all containers in same pod share same IP and ethernet interface, 
+  if both containers are configured to
+    - same port -> conflict and only one container can bind to that port
+    - different ports -> no conflict and both containers can bind to their respective ports and can be accessed via localhost:port
+
 
 Practical:
 - Create a pod with two containers
@@ -38,7 +50,104 @@ Practical:
 List namespace -> `lsns -t pid`
 List network namespace -> ``lsns -t net` or `ip netns`
 
+List interface in network namespace -> `ip netns exec <network_namespace> ip addr`
 
+-----------------
 Pod-to-Pod Networking
+
 - Each Pod gets its own unique IP address
 - Each Pod gets its own network namespace
+- Different techniques:
+    - Network Policy
+    - Service
+
+Pod-to-Pod communication on Same Node:
+- communication between pods on same node is direct - no NAT, no port mapping - using pod IP address
+- communication through local network interfaces (veth pairs - virtual ethernet pairs) or bridge network or host network
+- At layer-2
+- Flow:
+  Pod-1 -> veth pair -> bridge network(cni0) -> veth pair -> Pod-2
+- No routing, no encapulation, no overlay network
+
+
+
+Pod-to-Pod communication on Different Nodes:
+- Two ways - Routing Based(L3 - no overlay-no encapsulation)
+             Overlay Network(L3 - encapsulation)
+- Hard requirement of Kubernetes networking model -> Regardless of the method, one pod can talk to other pods without NAT and port mapping - using pod IP address
+- Security - Use network policies to control traffic flow between pods across nodes
+
+- communication through network overlay - at network layer (L3)
+Flow: Pod-1 on node-1 and Pod-2 on node-2
+Pod-1 -> Node-1 network bridge -> CNI Overlay network -> Node-2 network bridge -> Pod-2
+
+- kube-proxy handles routing and load balancing for services across nodes
+
+
+
+--------------------
+Network Policy
+- at network layer L3 - allows you to control traffic flow between pods/services/namespaces in a Kubernetes cluster
+- TCP/UDP 
+
+--------------------
+Service
+
+- stable endpoint for a set of pods - associated with DNS name and IP address that remains constant even if the underlying pods change
+- load balancing across pods
+- service discovery
+--------------------
+
+
+Pod DNS:
+
+<pod_ip>.<namespace>.pod.cluster.local
+
+- Pod IP is not stable - changes when pod is recreated
+-----------
+
+Bridge Network:
+- virtul network - virtual switch that connects multiple devices on same host via virtual ethernet pairs (veth pairs)
+- Example: 
+    A bridge(cnio) is created on host machine. Each device on this machine is assgined a veth pair 
+    one end is connected to the bridge and other end is connected to the device
+    Communication between devices on same host is through the bridge - at layer-2
+- At L2 layer - L2 swtich - no routing, no encapsulation, no overlay network
+- e.g. Wifi router - devices connected to same wifi can communicate with each other through the router - at layer-2 
+-----------
+
+Overlay network:
+
+- Creates virtual network on top of another network - making devices from different physical networks appear to be on the same network
+- Encapsulation - packets are wrapped in another packet with new header for routing across physical network
+- Physical network understands node IP whereas K8s understands pod IP -> Overlay network encapsulates pod IP into node IP for routing across physical network
+- Original packet: Pod-1 IP -> Pod-2 IP and wrapped/encapsulated packet: Node-1 IP -> Node-2 IP
+- Flow: 
+  Pod-1 -> Encapsulated packet -> Node-1 network bridge -> CNI Overlay network -> Node-2 network bridge -> Decapsulate packet -> Pod-2
+- CNI plugin sets up overlay network and manages routing between nodes
+- e.g. VPN - devices in different physical locations can communicate with each other as if they were on the same local network - at layer-3
+
+-----------
+kubelet
+- runs on each node - responsible for managing pods on that node, including networking setup for pods using CNI plugins
+- When pod is created, kubelet talks ton container runtime to create network namespace for the pod
+                                and then calls CNI plugin to set up networking for the pod
+- CNI plugin is the one who performs the actual network setup for the pod - allocates IP address, configures network interfaces, sets up routing and firewall rules, etc.
+
+-----------
+kube-proxy
+- kube-proxy runs on each node - responsible for maintaining network rules on nodes and enabling communication between pods and services across nodes
+- kube-proxy handles routing and load balancing for services across nodes
+- Flow:
+  Pod-1 -> Service IP -> iptables rules -> Pod-2 ==> NAT - Network Address Translation - translates service IP to pod IP for routing to the correct pod
+
+- Overlay network - 
+  kube-proxy handles routing and load balancing for services across nodes by managing iptables rules on each node to route traffic
+  to the correct pod based on service IP and pod IP
+  Flow:
+  Pod-1 -> Service IP -> iptables rules -> Node-1 network bridge -> CNI Overlay network -> Node-2 network bridge -> Pod-2
+
+Why we need kube-proxy
+- Pod ephermal in nature - IP address of pod can change when pod is recreated 
+
+-----------

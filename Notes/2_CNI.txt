@@ -2,7 +2,7 @@ CNI: Container Network Interface
 
 - Project by CNCF to define a standard interface for container network plugins
 
-- Allocate network resources to containers when they are created and deallocate when they are destroyed
+- Allocate network resources(e.g., IP address, network interfaces) to containers when they are created and deallocate when they are destroyed
 - Standardizes networking with solutions and plugins
 - Ensures networking consistency
 

@@ -1,0 +1,75 @@
+Cilium:
+
+- CNI plugin - by isovalent 
+- provides advanced networking and security features for Kubernetes clusters
+- Built on top of eBPF (extended Berkeley Packet Filter) technology in the Linux kernel
+
+Use cases:
+- Service Mesh - multiple clusters, multi-cloud, hybrid cloud
+- Load Balancing
+- Encryption
+
+eBPF based solution that works at Layer 3 network and Layer 7 application layer
+- Layer 3: Cilium can implement network policies and load balancing at the IP level
+- Layer 7: Cilium can implement policies based on application-level protocols (HTTP, gRPC, etc.) and can perform deep packet inspection for security and observability
+
+
+
+Hubble - Cilium's observability platform
+
+- Network policy at layer 3, layer 4 and layer 7
+
+Installation:
+
+Cilium CLI and Hubble CLI
+=====================
+
+Limitations of conventional CNI plugins: Bridge/Overlay network + kube-proxy
+
+- iptables rules grow large -> performance degradation
+- packet path is long -> performance degradation
+- multiple layers of abstraction
+    iptables
+    bridge network
+    overlay network
+    kube-proxy
+- Debugging and observability is difficult
+
+Solution: Cilium 
+- eBPF based CNI plugin that provides high performance, security and observability for Kubernetes networking
+- No iptables
+  No bridge network
+  No overlay network
+  No kube-proxy
+
+- It uses eBPF that programs the Linux kernel to perform networking functions directly in the kernel, 
+  eliminating the need for iptables and other layers of abstraction
+
+Same Node communication using Cilium:
+- Uses same virtual network interfaces (veth pairs)
+- Pod-1 -> Cilium eBPF program in kernel -> Pod-2
+
+Cross Node communication using Cilium:
+- Cilium uses eBPF to implement routing and load balancing directly in the kernel
+- Flow:
+Pod-1 on node-1 -> Cilium eBPF program in kernel -> Node-1 network interface -> encapsulate ->  Node-2 network interface -> decapsulate -> Cilium eBPF program in kernel on node-2 -> Pod-2
+
+kube-proxy replacement:
+- Performs service discovery and load balancing directly in the kernel using eBPF
+- Flow:
+Client -> Cilium eBPF program in kernel -> Service IP -> Cilium eBPF program in kernel -> Pod IP
+
+
+Difference in Network Policy with Cilium:
+
+Traditional CNI plugins: IP based filtering using iptables - enforced by CNI plugin in user space
+Cilum: identity based filtering using eBPF 
+
+Network policy with Cilium: - enforced by Cilium eBPF program in kernel
+- policy defined using NetworkPolicy(standard Kubernetes API)
+- CiliumNetworkPolicy (Cilium's custom resource definition)
+
+- Pod is assigned a unique security identity based on labels and selectors
+
+L3/L4 -> Pod Identity, Port, Protocol
+L7 -> Application protocol (HTTP - Path/Protocol, gRPC)
