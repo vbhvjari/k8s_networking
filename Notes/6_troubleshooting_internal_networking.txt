@@ -1,0 +1,38 @@
+CNI
+
+- CNI Pods - logs and events
+- Underlying host status
+
+Cilium CNI
+- Cilium CLI 
+    - cilium status
+    - cilium-dbg status
+    - cilium-health status
+    - cilium connectivity test
+- Cilium Hubble - visulize network flows
+
+--
+Network Policies
+- Misconfiguration - mostly incorrect selectors, ingress/egress rules, namespace
+
+--
+Network Connectivity check tools
+
+- ping, traceroute - basic connectivity and latency checks
+- curl, wget - test HTTP connectivity and response
+- netcat (nc) - test TCP/UDP connectivity and port availability
+- iperf - measure network bandwidth and performance
+- tcpdump - capture and analyze network traffic
+- nslookup, dig - test DNS resolution and troubleshoot DNS issues
+- telnet - test connectivity to specific ports and services
+
+---
+Service Discovery and DNS
+
+- coreDNS - check its status, logs and configuration(configmap)
+- DNS resolution - check /etc/resolv.conf in Pods, test DNS resolution using nslookup or dig
+
+--
+Port-Forwarding and Proxying
+- kubectl port-forward - check if it works correctly to access services or Pods
+kubectl port-forward svc/my-service <local-port>:<service-port>

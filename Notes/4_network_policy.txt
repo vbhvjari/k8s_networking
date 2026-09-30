@@ -1,0 +1,23 @@
+Network Policy:
+
+- control traffic flow(define rules to allow or deny traffic) at the IP address or port level (L3/L4) between pods and/or namespaces
+- implemented by network plugins (CNI plugins) - e.g., Calico, Cilium
+- additive in nature - if multiple policies apply to a pod, the most restrictive policy takes precedence
+- ensures only permitted resources communicate with each other, enhancing security and isolation in a Kubernetes cluster
+- uses labels - to select pods for which policy applies - podSelector
+  uses namespace selector - to select namespaces for which policy applies - namespaceSelector
+  uses ipblocks - to specify CIDR blocks for allowed or denied traffic
+- namespace level K8s object
+- Two types of isolation/Policy:
+  - Ingress isolation - controls incoming traffic to a pod
+  - Egress isolation - controls outgoing traffic from a pod
+
+
+Limitation of Network Policy:
+- cannot force traffic through a gateway - specific path
+- cannot control traffic at application layer (L7) - e.g., HTTP headers, URLs
+- cannot handle traffic using service based DNS names - e.g., my-service.my-namespace.svc.cluster.local
+- cannot control anything related to TLS
+- cannot limit traffic related to Node level
+- cannot control traffic related to external services outside the cluster
+- cannot control traffic at loopback interface

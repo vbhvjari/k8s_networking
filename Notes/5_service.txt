@@ -1,0 +1,95 @@
+Kubernetes Service
+- Consistent and stable way to access a set of Pods 
+    - service endpoint remains the same even if the underlying Pods change
+
+- Service Discovery - using EndPointSlice 
+    - track the IP addresses and ports of the Pods that are part of the Service
+    - automatically update as Pods are added or removed
+
+- Scope: Namespaced
+- select set of Pods using label selectors
+- Ports - define service listening and traffic forwarding
+    - Port - Port on which the Service is exposed
+    - NodePort - Port on each Node to forward traffic to the Service - must be open and listening
+    - TargetPort - Port on the Pod to forward traffic to - must be open and listening on Pod
+
+Service Discovery
+
+- using environment variables
+    - {ServiceName}_SERVICE_HOST - IP address of the Service
+    - {ServiceName}_SERVICE_PORT - Port number of the Service
+    - Pods use these environment variables to connect to the Service - via Kubelet
+
+    From Pod -> curl $SERVICE_NAME_SERVICE_HOST:$SERVICE_NAME_SERVICE_PORT - should work
+    Limitations:
+    - only works for Services in the same namespace as the Pod
+    - does not work for Services in different namespaces
+    - does not work for Services created after the Pod is created
+        - environment variables are only set when the Pod is created - changes to Services after Pod creation will not be reflected in environment variables
+
+- using DNS - coredns, externaldns
+    - works if DNS is running at cluster level
+    Shorter names for Services:
+    - Pod in same namespace - SVC_NAME
+    - Pod in different namespace - SVC_NAME.NAMESPACE_NAME
+
+    service_name.namespace_name.svc.cluster.local - fully qualified domain name (FQDN) for the Service
+
+    Check -> cat /etc/resolv.conf - should show cluster.local as search domain
+    From Pod -> curl service_name.namespace_name.svc.cluster.local:port - should work
+            -> curl service_name:port - should work if in same namespace
+            -> curl service_name.namespace_name:port - should work if in different namespace
+
+Service Types - determine how the Service is exposed and accessed
+- ClusterIP (default) - accessible only within the cluster - no external access
+- NodePort - accessible from outside the cluster using <NodeIP>:<NodePort>
+- LoadBalancer - provision an external load balancer to route traffic to the Service - accessible from outside the cluster using the load balancer's IP or DNS name
+- ExternalName - maps the Service to an external DNS name, allowing access to services outside the cluster using a consistent name
+- Headless Service - no ClusterIP, allows direct access to individual Pods without load balancing
+
+ClusterIP: Internal Communication
+- default service type if not defined
+- exposes service internally within the cluster
+    - accessible only to K8s resources within the same cluster
+    - NO external access
+- External access - using Ingress or Gateway
+- use cases - internal communication between microservices, backend services, databases - inter-service communication within the cluster
+- KubeAPI , KubeDNS - uses ClusterIP to expose their services within the cluster
+
+NodePort: External Communication without Load Balancer/ Temporary external Access
+- exposes service on a static port on each Node's IP address
+- accessible from outside the cluster using <NodeIP>:<NodePort>
+- NodePort range - 30000-32767
+- use cases - simple external access for development, testing, or small-scale applications
+
+LoadBalancer: External Communication with Load Balancer(Cloud Provider)
+- exposes service externally using a cloud provider's load balancer 
+    - using Cloud provider's load balancer's IP or DNS name
+
+ExternalName: Integration with External Services
+- maps the service to CNAME record in DNS
+- allows access to services outside the cluster using a consistent name
+- spec.type = ExternalName
+- spec.externalName = <external DNS name>
+- does not route traffic within the cluster
+- use cases - accessing external databases, APIs, or services from within the cluster
+
+Headless Service: Internal Communication directly to Pods
+- no ClusterIP assigned
+- spec.clusterIP = None
+- allows direct access to individual Pods without load balancing
+- maintain stable network identity of each Pod
+- Bypass kube-proxy and load balancing - direct communication with Pods
+- service discovery - using EndPointSlice to track IP addresses and ports of Pods
+- use cases - stateful applications, databases, or services that require direct access to individual Pods
+
+EndPoints:
+- collections of IP addresses and ports of Pods which are part of a Service
+- automatically updated as Pods are added or removed from the Service
+- ensure service always forwards traffic to the correct set of active Pods
+- created and managed by K8s - alongside service with same name
+- Limitations:
+    - restricts endpoints to 1000 - not suitable for large clusters
+
+EndPointSlice:
+- scalable and efficient way to track IP addresses and ports of Pods in a Service

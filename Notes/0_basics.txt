@@ -1,0 +1,158 @@
+IPv4 - 32 bits - 4 octet
+1 octet => 8 bits
+
+each bit - 0 or 1
+
+1 octet - pow(2,8) = 256 -> 0 to 255
+
+8 bits - all zero: 0 0 0 0 0 0 0 0 => 0
+       - all one:  1    1   1   1   1   1   1   1 => 255
+                   2^7  2^6 2^5 2^4 2^3 2^2 2^1 2^0 = 128+64+32+16+8+4+2+1 = 255
+
+IPv4 address range: 0.0.0.0 to 255.255.255.255
+
+==================
+
+0.0.0.0             default routing(internet) - 1st IP Address
+255.255.255.255     broadcast IP - last IP address
+
+127.0.0.0 to 127.255.255.255    loopback address - troubleshooting
+
+
+
+========
+class       first octet
+-----------------------
+class A     0-127     
+class B     128-191     
+class C     192-223
+class D     224-239
+class E     240-255
+
+-----
+Private address range
+
+Class A -> 10.0.0.0 to 10.255.255.255
+Class B -> 172.16.0.0 to 172.31.255.255
+Class C -> 192.168.0.0 to 192.168.255.255
+
+In each class range, 1st IP is network address and last IP is broadcast address
+
+========================
+Network bit(N) - 1
+Host bit(H)    - 0
+
+Host octet - all bits : 0 - network address     0       first IP of each CIDR
+           - all bits : 1 - broadcast address   255     last IP of each CIDR
+
+
+Class A -> 10.0.0.0 to 10.255.255.255       ==> N.H.H.H     /8
+Class B -> 172.16.0.0 to 172.31.255.255     ==> N.N.H.H     /16
+Class C -> 192.168.0.0 to 192.168.255.255   ==> N.N.N.H     /24
+
+
+/N -> prefix - number of network bits
+========================
+
+network - group of something - which street you live
+hosts - members of group - which house on that street
+
+total ~4.3 billion IPv4 addresses (how - pow(2,32) )
+A router can keep records of miliions
+so it keeps reocrd of network 
+
+------
+Subnetting - divide large network into smaller networks
+
+192.168.1.0/24 => prefix: /24 - indicates 24 network bits - same as 255.255.255.0 - shorter way for CIDR
+
+CIDR: Classless InterDomain Routing
+
+It helps in routing - same network - route directly ; different network - route via gateway
+
+For each network, 2 IPs reserved - one for its own network address (name of block itself - 192.168.1.0/24) and last is broadcast address.
+bigger prefix => more networks, less hosts
+
+
+Classful - fixed length CIDR => /8, /16, /24
+
+Classless - variable length CIDR 
+- save IP addresses
+- faster than classful
+
+- can be achieved by converting host bits to network bits
+
+e.g.
+172.16.0.0/25 -> classless
+172.16.0.0/24 -> classful
+
+------------------
+Subnet Mask - highlighter that marks which bits are network and which bits are host
+whenever mask has 255(all 1's) - that octet is network
+whenever mask has 0(all 0's) - that octet is host
+
+Class A - N.H.H.H    /8 prefix     255.0.0.0 subnet mask
+class B - N.N.H.H    /16 prefix    255.255.0.0 subnet mask
+class C - N.N.N.H    /24 prefix    255.255.255.0 subnet mask
+
+==========================
+
+class A - N.H.H.H - /8 prefix - 1 network bit is reserved
+class B - N.N.H.H - /16 prefix - 2 network bits are reserved
+class C - N.N.N.H - /24 prefix - 3 network bits are reserved
+
+Class A
+free network bits = 8-1 = 7
+total networks = 2^7 = 128
+
+total host bits = 32-8=24
+number of hosts PER network = 2^24 - 2
+(one network and one broadcast)
+==========================
+e.g. 
+192.168.100.0/25
+class-C range -> default subnet mask: 255.255.255.0
+
+number of host bit borrowed from host bits = 1
+remaining host bits = 8-1 = 7
+
+number of networks = 2^1 = 2
+number of hosts per network = 2^7 = 128 ==> usable = 128-2=126
+
+# block size = 256 − interesting octet of mask
+block size = 256 - 128 = 128
+# multiply of block size
+
+step-0: network .0 and broadcast .127     => 192.168.1.0/25    ==> 192.168.1.1 to 192.168.1.126
+step-1: network .128 and broadcast .255   => 192.168.1.128/25  => 192.168.1.129 to 192.168.1.254
+
+------------------
+172.16.0.0/21
+
+class-B range -> /16 -> default subnet mask: 255.255.0.0
+borrowed bits = 21-16 = 5 => total network bits = 16+5=21 => number of networks = 2^5 = 32
+host bits = 16-5 = 11 => hosts per network = 2^11 = 2048 => usable = 2048-2=2046
+
+11111000 = 128+64+32+16+8 = 248
+block size = 256-248=8
+
+network              broadcast
+172.16.0.0/21        172.16.7.255   
+172.16.8.0/21        172.16.15.255
+..                   ..
+------------------
+10.0.0.0/12
+
+class-A range -> /8 -> default subnet mas: 255.0.0.0
+borrowed bits = 12-8=4 => total network bits = 8+4=12 => number of networks = 2^4=16
+host bits = 24-4=20 => hosts per network = 2^20=1048576 => usable = 1048576-2=1048574
+
+2nd octet - 11110000 = 128+64+32+16 = 240
+block size = 256-240=16
+
+network              broadcast
+10.0.0.0/12          10.15.255.255
+10.16.0.0/12         10.31.255.255
+10.32.0.0/12         10.47.255.255
+...                  ...
+------------------

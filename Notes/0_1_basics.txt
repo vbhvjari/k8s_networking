@@ -1,0 +1,100 @@
+Calculate total IP between two two CIDR
+
+Formula:
+- Get first and last IP in format A.B.C.D
+
+A * pow(256^3) + B * pow(256^2) + C * pow(256^1) + D * pow(256^0) ==> (A * 16777216) + (B * 65536) + (C * 256) + (D * 1)
+
+Final count = last - first + 1
+
+-----------------------------------------
+e.g. 192.168.0.0 to 192.168.255.255
+
+diff => 0.0.255.255
+
+count = (255 * 256) + (255 * 1) = 65535
+final = 65535 + 1 = 65536
+
+int(math.log2(65536)) = 16
+
+pow(2,16) = 65536
+
+prefix => 32 -16 => /16
+-----------------------------------------
+e.g. 10.0.0.0 to 10.255.255.255
+
+diff => 0.255.255.255
+
+count = 255*65536 + 255*256 + 255*1 = 16777215
+
+final = 16777215 + 1 = 16777216 => 2^24
+
+prefix = 32-24 = /8
+
+-----------------------------------------
+Easier way to get total IPs for clean CIDR 
+
+find 255 octets there are
+
+0.0.0.255          1 octet of 255   → n = 8    → 2^8  = 256
+0.0.255.255        2 octets         → n = 16   → 2^16 = 65,536
+0.255.255.255      3 octets         → n = 24   → 2^24 = 16,777,216
+255.255.255.255    4 octets         → n = 32   → 2^32 = 4,294,967,296
+
+=====================
+Get total usable IPs(host) from prefix
+
+Say, you have network 10.66.47.0/24
+
+prefix = n = 24 => host = 32 - n 
+
+32 - 24 = 8
+pow(2^8) = 256
+usable IP = 256 - 2 = 254
+(one for network and one for broadcast reserved in each network)
+==============================================================================================================================
+How to check if specific IP is part of given subnet
+
+e.g. 10.20.5.7 is part of 10.16.0.0/12
+
+borrowed bits = 4 => total network bits = 12
+host bits = 20
+
+11110000 = 128+64+32+16=240
+block size for 10.16.0.0/12 = 256-240 = 16
+
+network in multiple of 16
+10.16.0.0/12 to 10.31.255.255
+20 part of 16 to 31 then yes
+
+-- check 10.32.0.1 is part of 10.16.0.0/12 => No
+32 is is not part of 16 to 31
+
+--------------
+Another way:
+10.20.5.7 ==> 20/16 => 1(ignore remainder) => 16/16 = 1 => YES
+10.32.0.1 ==> 32/16 => 2 - different quotient - different network => NO
+
+==============================================================================================================================
+How to check if one network is subset of another network
+
+bigger prefix/number => smaller network
+smaller network can be fit to bigger network, not vice a versa
+
+two rules: B part of A : B is subset of A
+
+Rule-1 : B's prefix >= A's prefix
+Rule-2 : B's network address falls's inside A's range
+
+
+e.g. check if 10.20.0.0/24 is subset of 10.16.0.0/12
+
+B: 10.20.0.0/24
+A: 10.16.0.0/12
+
+Rule-1: B's prefix >= A's prefix => 24 >=12 => YES
+
+Rule-2: does 10.20.0.0 fall under 10.16.0.0 => YES
+
+Rule-1 AND Rule-2 => YES AND YES => YES
+==============================================================================================================================

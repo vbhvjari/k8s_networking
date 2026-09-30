@@ -1,0 +1,16 @@
+DNS: Domain Name System
+
+- Hostname(Domain Name) to IP address mapping
+- mapping is done by DNS Server(Name Server)
+
+Different types of DNS records:
+- A record: Maps a domain name to an IPv4 address
+- AAAA record: Maps a domain name to an IPv6 address
+- CNAME record: Maps a domain name to another domain name (alias) or FQDN (Fully Qualified Domain Name)
+- MX record: Maps a domain name to a mail server
+- NS record: Maps a domain name to a name server
+- TXT record: Contains text information for various purposes (e.g., SPF, DKIM)
+
+DNS records have TTL - Time To Live
+    - specifies how long a DNS record should be cached by DNS resolvers before it is discarded
+      and a new query is made to the authoritative DNS server.

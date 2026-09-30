@@ -1,0 +1,15 @@
+SSL Termination:
+
+- SSL/TLS termination means - end of SSL/TLS encryption at a specific point in the network 
+- SSL/TLS encrypted data is decrypted/offloaded
+- SSL/TLS encryption and decryption process
+
+- At load balancer 
+    - allows application/backend server to spend processing power for application tasks
+    - decrpytion is resource and CPU intensive
+    - Data is decrypted at load balancer, then forwarded to backend servers in unencrypted form
+      since load balancer and application servers are in the same network, it is considered relatively secure to forward unencrypted data
+
+- At application server - say EC2
+    - Extra overhead to handle SSL Termination
+    - Need to install x509 certificates on each application server

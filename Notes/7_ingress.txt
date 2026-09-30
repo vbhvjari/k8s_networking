@@ -1,0 +1,25 @@
+Ingress:
+
+- External access to services in the cluster
+- Routing rules based on host and path - HTTP/HTTPS traffic - using Ingress Controller
+- Ingress Controller - implementation of Ingress resource
+- offers SSL/TLS termination, virtual hosting, load balancing, and path-based routing
+- traffic is routed to services, not directly to Pods - Ingress routes traffic to Services, which then route to Pods
+- Ingress controller - to be installed separately
+- Ingress resource - defines routing rules and configuration for external access to services
+
+Ingress vs Service:
+
+Exposure:
+- Ingress - only HTTP/HTTPS traffic
+- Service - can expose any type of traffic (TCP, UDP, HTTP, HTTPS)
+
+Routing:
+- Ingress - advanced routing based on host and path
+- Service - simple routing to backend Pods
+
+
+- Centralised Traffic Management
+- Enhanced Security - SSL/TLS termination, authentication, and access control
+- Flexible Routing - host and path-based routing, support for multiple services under the same domain
+- Scalability - load balancing and traffic distribution
